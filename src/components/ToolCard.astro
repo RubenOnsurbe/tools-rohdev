@@ -28,6 +28,8 @@ const search = `${tool.name} ${tool.description} ${categoryLabel} ${tool.subdoma
 	<Tag
 		class:list={['tool-card', !online && 'opacity-50', online && 'group']}
 		href={online ? tool.url : undefined}
+		target={online ? '_blank' : undefined}
+		rel={online ? 'noopener noreferrer' : undefined}
 		aria-disabled={online ? undefined : 'true'}
 	>
 		<div class="flex items-start justify-between gap-3">
