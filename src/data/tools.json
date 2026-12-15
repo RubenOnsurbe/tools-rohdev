@@ -1,0 +1,141 @@
+{
+  "tools": [
+    {
+      "id": "qr",
+      "name": "QR",
+      "subdomain": "qr.rohdev.es",
+      "url": "https://qr.rohdev.es",
+      "category": "imagen",
+      "description": "Genera códigos QR personalizados",
+      "status": "disponible",
+      "icon": "qr"
+    },
+    {
+      "id": "wifi",
+      "name": "Wifi QR",
+      "subdomain": "wifi.rohdev.es",
+      "url": null,
+      "category": "imagen",
+      "description": "QR para compartir tu wifi y tarjeta imprimible",
+      "status": "proximamente",
+      "icon": "wifi"
+    },
+    {
+      "id": "pass",
+      "name": "Contraseñas",
+      "subdomain": "pass.rohdev.es",
+      "url": null,
+      "category": "seguridad",
+      "description": "Generador con medidor de entropía",
+      "status": "proximamente",
+      "icon": "key"
+    },
+    {
+      "id": "ip",
+      "name": "Subredes",
+      "subdomain": "ip.rohdev.es",
+      "url": null,
+      "category": "sistemas",
+      "description": "Calculadora IPv4/IPv6",
+      "status": "proximamente",
+      "icon": "network"
+    },
+    {
+      "id": "mailheader",
+      "name": "Cabeceras de correo",
+      "subdomain": "mailheader.rohdev.es",
+      "url": null,
+      "category": "seguridad",
+      "description": "Analiza SPF, DKIM, DMARC y el recorrido de un email",
+      "status": "proximamente",
+      "icon": "mail"
+    },
+    {
+      "id": "dns",
+      "name": "DNS",
+      "subdomain": "dns.rohdev.es",
+      "url": null,
+      "category": "sistemas",
+      "description": "Consulta registros y diagnostica el correo",
+      "status": "proximamente",
+      "icon": "globe"
+    },
+    {
+      "id": "headers",
+      "name": "Cabeceras de seguridad",
+      "subdomain": "headers.rohdev.es",
+      "url": null,
+      "category": "seguridad",
+      "description": "Puntúa CSP, HSTS y más",
+      "status": "proximamente",
+      "icon": "shield"
+    },
+    {
+      "id": "jwt",
+      "name": "JWT",
+      "subdomain": "jwt.rohdev.es",
+      "url": null,
+      "category": "desarrollo",
+      "description": "Decodifica y valida tokens",
+      "status": "proximamente",
+      "icon": "token"
+    },
+    {
+      "id": "json",
+      "name": "JSON",
+      "subdomain": "json.rohdev.es",
+      "url": null,
+      "category": "desarrollo",
+      "description": "Formatea, valida y convierte",
+      "status": "proximamente",
+      "icon": "code"
+    },
+    {
+      "id": "cron",
+      "name": "Cron",
+      "subdomain": "cron.rohdev.es",
+      "url": null,
+      "category": "desarrollo",
+      "description": "Traduce expresiones cron a lenguaje natural",
+      "status": "proximamente",
+      "icon": "clock"
+    },
+    {
+      "id": "hash",
+      "name": "Hash",
+      "subdomain": "hash.rohdev.es",
+      "url": null,
+      "category": "seguridad",
+      "description": "Calcula hashes de archivos sin subirlos",
+      "status": "proximamente",
+      "icon": "hash"
+    },
+    {
+      "id": "img",
+      "name": "Imágenes",
+      "subdomain": "img.rohdev.es",
+      "url": null,
+      "category": "imagen",
+      "description": "Comprime, convierte y quita metadatos EXIF",
+      "status": "proximamente",
+      "icon": "image"
+    },
+    {
+      "id": "pdf",
+      "name": "PDF",
+      "subdomain": "pdf.rohdev.es",
+      "url": null,
+      "category": "imagen",
+      "description": "Une, divide y rota PDFs",
+      "status": "proximamente",
+      "icon": "file"
+    }
+  ],
+  "categories": [
+    { "id": "todas", "label": "Todas" },
+    { "id": "desarrollo", "label": "Desarrollo" },
+    { "id": "sistemas", "label": "Sistemas y redes" },
+    { "id": "seguridad", "label": "Seguridad" },
+    { "id": "imagen", "label": "Imagen y documentos" }
+  ]
+}
