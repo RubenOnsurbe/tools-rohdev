@@ -1,0 +1,87 @@
+<!-- Cursor HUD "scanner" de rohdev.es. Solo en dispositivos con puntero fino (ratón). -->
+<div id="crosshair" class="crosshair" aria-hidden="true">
+	<svg class="ch-svg" viewBox="-28 -28 56 56" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+		<circle class="ch-outer-ring" cx="0" cy="0" r="20" fill="none" stroke="rgba(14,165,233,0.3)" stroke-width="0.7" stroke-dasharray="6 3"></circle>
+		<circle class="ch-inner-ring" cx="0" cy="0" r="12" fill="none" stroke="rgba(14,165,233,0.18)" stroke-width="0.5" stroke-dasharray="2 5"></circle>
+		<path class="ch-brackets" d="M-20,-14 L-20,-20 L-14,-20" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M14,-20 L20,-20 L20,-14" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M20,14 L20,20 L14,20" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M-14,20 L-20,20 L-20,14" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<line x1="-20" y1="0" x2="-5" y2="0" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="5" y1="0" x2="20" y2="0" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="0" y1="-20" x2="0" y2="-5" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="0" y1="5" x2="0" y2="20" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<circle class="ch-dot-pulse" cx="0" cy="0" r="3" fill="none" stroke="rgba(14,165,233,0.25)" stroke-width="0.7"></circle>
+		<circle cx="0" cy="0" r="1.2" fill="#0ea5e9"></circle>
+		<line class="ch-scan" x1="-20" y1="-20" x2="20" y2="-20" stroke="rgba(14,165,233,0.4)" stroke-width="0.5"></line>
+	</svg>
+	<div class="ch-coords">
+		<span id="ch-x">X:0000</span>
+		<span id="ch-y">Y:0000</span>
+	</div>
+	<div class="ch-label" id="ch-label">SCAN</div>
+</div>
+
+<script>
+	// Sigue el puntero con interpolación. Con "reducir movimiento" sigue el puntero sin suavizado.
+	(() => {
+		const ch = document.getElementById('crosshair');
+		if (!ch || !matchMedia('(pointer: fine)').matches) return;
+
+		document.documentElement.classList.add('hud-cursor');
+
+		const elX = document.getElementById('ch-x')!;
+		const elY = document.getElementById('ch-y')!;
+		const elLabel = document.getElementById('ch-label')!;
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let cx = -999, cy = -999, tx = -999, ty = -999;
+		const labels = ['SCAN', 'LOCK', 'TRACK', 'READ', 'PING'];
+		let labelIdx = 0;
+		setInterval(() => {
+			if (!ch.classList.contains('hovering')) elLabel.textContent = labels[labelIdx++ % labels.length];
+		}, 2000);
+
+		document.addEventListener(
+			'mousemove',
+			(e: MouseEvent) => {
+				tx = e.clientX;
+				ty = e.clientY;
+				ch.classList.add('visible');
+				elX.textContent = 'X:' + String(e.clientX).padStart(4, '0');
+				elY.textContent = 'Y:' + String(e.clientY).padStart(4, '0');
+				if (reduce) {
+					cx = tx;
+					cy = ty;
+					ch.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+				}
+			},
+			{ passive: true },
+		);
+		document.addEventListener('mouseleave', () => ch.classList.remove('visible'));
+		document.addEventListener('mouseenter', () => ch.classList.add('visible'));
+		document.addEventListener('mousedown', () => ch.classList.add('clicking'));
+		document.addEventListener('mouseup', () => ch.classList.remove('clicking'));
+
+		const hoverSels = 'a, button, [role="button"], input, textarea, select, label, [data-chip]';
+		document.addEventListener('mouseover', (e) => {
+			if ((e.target as Element).closest(hoverSels)) {
+				ch.classList.add('hovering');
+				elLabel.textContent = 'SELECT';
+			}
+		});
+		document.addEventListener('mouseout', (e) => {
+			if ((e.target as Element).closest(hoverSels)) ch.classList.remove('hovering');
+		});
+
+		if (!reduce) {
+			const loop = () => {
+				cx += (tx - cx) * 0.14;
+				cy += (ty - cy) * 0.14;
+				ch.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+				requestAnimationFrame(loop);
+			};
+			loop();
+		}
+	})();
+</script>
