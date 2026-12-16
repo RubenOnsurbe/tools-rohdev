@@ -1,17 +1,103 @@
-<header class="sticky top-0 z-40 border-b border-white/10 bg-bg/80 backdrop-blur-md">
-	<nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Principal">
-		<a href="/" class="flex items-center gap-3 rounded-lg focus-visible:outline-primary">
-			<img src="/rdev-logo.webp" width="36" height="36" alt="" class="h-9 w-9 rounded-lg border border-primary/50 object-cover" />
-			<span class="font-sans text-base font-bold tracking-tight">
-				rohdev <span class="font-mono text-primary">/</span> <span class="font-mono text-cyan-hud">tools</span>
-			</span>
+---
+// Misma cabecera que wifi.rohdev.es (copia adaptada de porfolio-dev/src/components/Header.astro).
+// Solo cambian los enlaces, sin selector de idioma, y se añaden aria-expanded y aria-controls.
+const sectionLinks = [
+	{ href: '/#herramientas', section: 'herramientas', label: 'Herramientas' },
+	{ href: '/#como-funciona', section: 'como-funciona', label: 'Cómo funciona' },
+	{ href: '/#propon', section: 'propon', label: 'Propón una' },
+];
+const navClass =
+	'nav-link px-3 py-2 text-sm font-medium text-white/80 hover:text-cyan-400 transition relative';
+---
+
+<header class="sticky top-0 z-40 backdrop-blur-md bg-black/40 border-b border-white/10">
+	<div class="flex flex-wrap justify-between items-center py-4 w-full xl:w-[1120px] mx-auto px-4 md:px-6">
+		<a href="https://rohdev.es" class="group flex-shrink-0">
+			<img
+				class="rounded-lg h-14 w-14 border-2 border-cyan-500/50 hover:border-cyan-400 hover:scale-110 transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 object-cover"
+				src="/brand/monogram.svg"
+				width="56"
+				height="56"
+				alt="Logo de rohdev.es"
+			/>
 		</a>
-		<div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
-			<a href="https://www.rohdev.es/" class="btn" target="_blank" rel="noopener noreferrer">rohdev.es</a>
-			<a href="https://github.com/RubenOnsurbe" class="btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub de Ruben Onsurbe (se abre en una pestaña nueva)">
-				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" /></svg>
-				GitHub
-			</a>
+		<div class="md:hidden">
+			<button
+				id="menu-button"
+				type="button"
+				aria-label="Abrir menú"
+				aria-expanded="false"
+				aria-controls="menu"
+				class="text-white hover:text-cyan-400 focus:outline-none p-3"
+			>
+				<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+				</svg>
+			</button>
 		</div>
-	</nav>
+		<nav id="menu" class="hidden md:flex w-full md:w-auto flex-col md:flex-row gap-1 md:gap-1">
+			{
+				sectionLinks.map((link) => (
+					<a href={link.href} data-section={link.section} class={navClass}>{link.label}</a>
+				))
+			}
+		</nav>
+	</div>
 </header>
+
+<style>
+	.nav-link::after {
+		content: "";
+		position: absolute;
+		bottom: 4px;
+		left: 50%;
+		transform: translateX(-50%) scaleX(0);
+		width: 60%;
+		height: 2px;
+		background: linear-gradient(90deg, #22d3ee, #818cf8);
+		border-radius: 9999px;
+		transition: transform 0.25s ease, opacity 0.25s ease;
+		opacity: 0;
+		box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+	}
+	.nav-link.nav-active {
+		color: #22d3ee;
+	}
+	.nav-link.nav-active::after {
+		transform: translateX(-50%) scaleX(1);
+		opacity: 1;
+	}
+</style>
+
+<script>
+	// Menú móvil: alterna la visibilidad y actualiza aria-expanded.
+	const menuButton = document.getElementById('menu-button');
+	const menu = document.getElementById('menu');
+	if (menuButton && menu) {
+		menuButton.addEventListener('click', () => {
+			const open = menu.classList.toggle('hidden') === false;
+			menuButton.setAttribute('aria-expanded', String(open));
+		});
+	}
+
+	// Enlace activo según la sección visible (IntersectionObserver).
+	const navLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+	const setActive = (id: string) => {
+		navLinks.forEach((link) => {
+			link.classList.toggle('nav-active', link.dataset.section === id);
+		});
+	};
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) setActive(entry.target.id);
+			}
+		},
+		{ rootMargin: '-30% 0px -60% 0px', threshold: 0 },
+	);
+	navLinks.forEach((link) => {
+		const id = link.dataset.section;
+		const target = id ? document.getElementById(id) : null;
+		if (target) observer.observe(target);
+	});
+</script>

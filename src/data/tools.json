@@ -14,10 +14,10 @@
       "id": "wifi",
       "name": "Wifi QR",
       "subdomain": "wifi.rohdev.es",
-      "url": null,
+      "url": "https://wifi.rohdev.es",
       "category": "imagen",
       "description": "QR para compartir tu wifi y tarjeta imprimible",
-      "status": "proximamente",
+      "status": "disponible",
       "icon": "wifi"
     },
     {
