@@ -24,10 +24,10 @@
       "id": "pass",
       "name": "Contraseñas",
       "subdomain": "pass.rohdev.es",
-      "url": null,
+      "url": "https://pass.rohdev.es",
       "category": "seguridad",
       "description": "Generador con medidor de entropía",
-      "status": "proximamente",
+      "status": "disponible",
       "icon": "key"
     },
     {
