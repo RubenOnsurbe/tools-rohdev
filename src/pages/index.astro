@@ -1,7 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ToolCard from '../components/ToolCard.astro';
-import data from '../data/tools.json';
+import { getTools, categories } from '../lib/tools';
+
+// El estado (disponible / próximamente) se decide al compilar comprobando cada subdominio.
+const data = { tools: await getTools(), categories };
 
 const title = 'tools.rohdev.es · Herramientas que respetan tus datos';
 const description =
@@ -40,8 +43,8 @@ const jsonLd = {
 			Utilidades gratuitas para desarrollo, sistemas y seguridad. Todo se ejecuta en tu navegador.
 		</p>
 		<p class="mt-2 text-sm text-white/60">
-			{data.tools.filter((t) => t.status === 'disponible').length} disponibles ·
-			{data.tools.filter((t) => t.status !== 'disponible').length} en desarrollo. Sin registro, sin anuncios y sin cookies de seguimiento.
+			<span data-count-online>{data.tools.filter((t) => t.status === 'disponible').length}</span> disponibles ·
+			<span data-count-soon>{data.tools.filter((t) => t.status !== 'disponible').length}</span> en desarrollo. Sin registro, sin anuncios y sin cookies de seguimiento.
 		</p>
 
 		<form class="mt-10 max-w-2xl" role="search" onsubmit="return false">

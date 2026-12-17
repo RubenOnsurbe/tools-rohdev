@@ -1,16 +1,6 @@
 ---
 import ToolIcon from './ToolIcon.astro';
-
-interface Tool {
-	id: string;
-	name: string;
-	subdomain: string;
-	url: string | null;
-	category: string;
-	description: string;
-	status: string; // 'disponible' | 'proximamente'
-	icon: string;
-}
+import type { Tool } from '../lib/tools';
 
 interface Props {
 	tool: Tool;
@@ -18,31 +8,32 @@ interface Props {
 }
 
 const { tool, categoryLabel } = Astro.props;
+// Estado inicial: el calculado al compilar. Al entrar en la web, el script de
+// abajo vuelve a comprobar cada subdominio y actualiza la tarjeta.
 const online = tool.status === 'disponible' && Boolean(tool.url);
-// "Próximamente" nunca enlaza: no existe el subdominio todavía.
-const Tag = online ? 'a' : 'div';
+const url = `https://${tool.subdomain}`;
 const search = `${tool.name} ${tool.description} ${categoryLabel} ${tool.subdomain}`.toLowerCase();
 ---
 
 <li data-tool data-category={tool.category} data-search={search}>
-	<Tag
-		class:list={['tool-card', !online && 'opacity-50', online && 'group']}
-		href={online ? tool.url : undefined}
-		target={online ? '_blank' : undefined}
-		rel={online ? 'noopener noreferrer' : undefined}
+	<!-- Sin href, el <a> no es un enlace: "Próximamente" nunca lleva a un subdominio caído. -->
+	<a
+		class:list={['tool-card', online ? 'group' : 'opacity-50']}
+		href={online ? url : undefined}
+		target="_blank"
+		rel="noopener noreferrer"
 		aria-disabled={online ? undefined : 'true'}
+		data-tool-link
+		data-url={url}
 	>
 		<div class="flex items-start justify-between gap-3">
 			<span class="flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
 				<ToolIcon name={tool.icon} />
 			</span>
-			{
-				online ? (
-					<span class="status"><span class="status-dot" aria-hidden="true"></span>ONLINE</span>
-				) : (
-					<span class="status"><span class="status-dot status-dot-soon" aria-hidden="true"></span>EN DESARROLLO</span>
-				)
-			}
+			<span class="status">
+				<span class:list={['status-dot', !online && 'status-dot-soon']} aria-hidden="true" data-status-dot></span>
+				<span data-status-text>{online ? 'ONLINE' : 'EN DESARROLLO'}</span>
+			</span>
 		</div>
 		<div class="flex flex-col gap-2">
 			<h3 class="text-lg font-bold text-white">{tool.name}</h3>
@@ -52,5 +43,58 @@ const search = `${tool.name} ${tool.description} ${categoryLabel} ${tool.subdoma
 			<span class="rounded-full border border-white/10 px-2.5 py-0.5 font-mono uppercase tracking-wider text-white/60">{categoryLabel}</span>
 			<span class="font-mono text-cyan-hud">{tool.subdomain}</span>
 		</div>
-	</Tag>
+	</a>
 </li>
+
+<script>
+	// Comprobación en vivo al entrar: se carga /favicon.svg de cada subdominio como
+	// imagen. Si carga, la herramienta está desplegada; si falla (521, 404 con HTML…)
+	// o tarda más de 6 s, se muestra como "en desarrollo" y sin enlace.
+	// No usa fetch (evita CORS) y no envía datos: solo una petición GET sin referer.
+	const TIMEOUT_MS = 6000;
+
+	function probe(url: string): Promise<boolean> {
+		return new Promise((resolve) => {
+			const img = new Image();
+			const timer = window.setTimeout(() => done(false), TIMEOUT_MS);
+			function done(ok: boolean) {
+				window.clearTimeout(timer);
+				img.onload = img.onerror = null;
+				img.src = '';
+				resolve(ok);
+			}
+			img.onload = () => done(true);
+			img.onerror = () => done(false);
+			img.referrerPolicy = 'no-referrer';
+			img.src = `${url}/favicon.svg?check=${Date.now()}`;
+		});
+	}
+
+	function setState(link: HTMLAnchorElement, online: boolean) {
+		const url = link.dataset.url!;
+		if (online) link.setAttribute('href', url);
+		else link.removeAttribute('href');
+		if (online) link.removeAttribute('aria-disabled');
+		else link.setAttribute('aria-disabled', 'true');
+		link.classList.toggle('group', online);
+		link.classList.toggle('opacity-50', !online);
+		link.querySelector('[data-status-dot]')?.classList.toggle('status-dot-soon', !online);
+		const text = link.querySelector('[data-status-text]');
+		if (text) text.textContent = online ? 'ONLINE' : 'EN DESARROLLO';
+	}
+
+	const links = document.querySelectorAll<HTMLAnchorElement>('[data-tool-link]');
+	Promise.all(
+		[...links].map(async (link) => {
+			const online = await probe(link.dataset.url!);
+			setState(link, online);
+			return online;
+		}),
+	).then((results) => {
+		const online = results.filter(Boolean).length;
+		const countOnline = document.querySelector('[data-count-online]');
+		const countSoon = document.querySelector('[data-count-soon]');
+		if (countOnline) countOnline.textContent = String(online);
+		if (countSoon) countSoon.textContent = String(results.length - online);
+	});
+</script>
